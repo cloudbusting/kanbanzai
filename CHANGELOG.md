@@ -3,6 +3,16 @@
 All notable changes to Kanbanzai are recorded here. A heading's version is the release tag; the Claude Code plugin
 and the editor extension carry the same version.
 
+## [0.36.0] — 2026-12-11
+
+- CHANGE-112: a Doing column takes its own `wip_limit` (`[[columns]]`, a positive whole number), so a step that is
+  heavy on the machine, such as QA that runs browsers, can hold only a few cards at once. `kanbanzai move` refuses to
+  take a card into a full column and names the cards holding it (`--force --reason` overrides); every card in the
+  column counts, claimed or not. `wip --next` no longer offers a card that waits for the slot, and `board`,
+  `board --json` (a `wip_limit` field per column, `null` when there is none), `workflow show` and `export`, the session
+  context and the editor board show the count against the limit. A column with no limit behaves as before, and the
+  flow-wide `[flow] wip_limit` is unchanged.
+
 ## [0.35.2] — 2026-11-26
 
 - BUG-111: Store plugin trust again recognizes a symlink alias to the same executable. The 0.35.1 release was tagged
