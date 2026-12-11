@@ -226,16 +226,22 @@ function toastsHtml(views) {
   return `<div class="toasts" role="log" aria-live="polite" aria-label="Board updates">${list.map((view) => toastHtml(view)).join('')}</div>${closeAll}`;
 }
 
-function columnHtml(key, name, cardsHtml, count, collapsed, project) {
+// A column's wip_limit is drawn beside its count ("2/2"); anything but a positive whole number is no limit.
+function countText(count, limit) {
+  return Number.isSafeInteger(limit) && limit > 0 ? `${count}/${limit}` : String(count);
+}
+
+function columnHtml(key, name, cardsHtml, count, collapsed, project, limit) {
+  const shown = countText(count, limit);
   const attrs = project ? scopedAttrs(project, 'column', key) : '';
   if (count === 0) {
-    return `<section class="col col-${esc(key)} empty${project && collapsed ? ' collapsed' : ''}" data-col="${esc(key)}"${attrs} title="${esc(name)}: 0"><div class="strip"><span class="name">${esc(name)}</span><span class="count">0</span></div></section>`;
+    return `<section class="col col-${esc(key)} empty${project && collapsed ? ' collapsed' : ''}" data-col="${esc(key)}"${attrs} title="${esc(`${name}: ${shown}`)}"><div class="strip"><span class="name">${esc(name)}</span><span class="count">${esc(shown)}</span></div></section>`;
   }
   // A column with cards can be collapsed to the same strip an empty one shows: its name and count.
   const state = collapsed ? ' collapsed' : '';
   return `<section class="col col-${esc(key)}${state}" data-col="${esc(key)}"${attrs}>`
-    + `<button class="strip" type="button" data-toggle="${esc(key)}"${project ? scopedAttrs(project, 'expand', key) : ''} aria-expanded="false" title="${esc(`Expand ${name} (${count})`)}"><span class="name">${esc(name)}</span><span class="count">${count}</span></button>`
-    + `<header><span class="name">${esc(name)}</span><span class="right"><span class="count">${count}</span>`
+    + `<button class="strip" type="button" data-toggle="${esc(key)}"${project ? scopedAttrs(project, 'expand', key) : ''} aria-expanded="false" title="${esc(`Expand ${name} (${shown})`)}"><span class="name">${esc(name)}</span><span class="count">${esc(shown)}</span></button>`
+    + `<header><span class="name">${esc(name)}</span><span class="right"><span class="count">${esc(shown)}</span>`
     + `<button class="toggle" type="button" data-toggle="${esc(key)}"${project ? scopedAttrs(project, 'collapse', key) : ''} aria-expanded="true" title="${esc(`Collapse ${name}`)}">▾</button></span></header>`
     + `<div class="cards">${cardsHtml.join('')}</div></section>`;
 }
@@ -259,7 +265,7 @@ function boardColumns(board, collapsedKeys, owner, now, project) {
   for (const [key, name] of order) {
     const col = byKey.get(key);
     const cards = arr(col && col.cards);
-    const html = columnHtml(key, name, cards.map((c) => cardHtml(c, key, owner, now, project)), cards.length, shut.has(key), project);
+    const html = columnHtml(key, name, cards.map((c) => cardHtml(c, key, owner, now, project)), cards.length, shut.has(key), project, col && col.wip_limit);
     const laneName = col && col.lane ? String(col.lane) : '';
     if (lane && lane.name !== laneName) {
       out.push(laneHtml(lane));

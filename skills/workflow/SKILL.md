@@ -113,7 +113,7 @@ request and the standing context leave open. Preserve the current flow until a c
 must not turn into an unrequested full reset.
 
 The supported changes are the columns and lanes, each step's `skill`, `extend`, `checks` and `context`, the gate and
-skip rules, the WIP limit (`wip_limit`), the isolation mode and the pull order. A step skill can be replaced, a review
+skip rules, the WIP limit (`wip_limit`, and a Doing column's own `wip_limit`), the isolation mode and the pull order. A step skill can be replaced, a review
 lane added, a deploy step removed. A step is removed by taking its columns out and every `next`, `settled_next` and
 `doing` that names it; a step table left out of the candidate still shows in `workflow show` as an unreferenced
 shipped default, so check the columns and routes, not that list, to see it is gone.

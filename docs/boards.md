@@ -2,6 +2,8 @@
 
 Three read-only views of the same board. None of them edits a card; the editor tab also runs the setup and migration flows ([setup.md](setup.md), [migrate.md](migrate.md)).
 
+A Doing column with a `wip_limit` shows its count against the limit (`In QA 2/2`) in the terminal text board, the browser and the editor; `board --json` carries it as `wip_limit` on the column (`null` when there is none) ([configuration.md](configuration.md)).
+
 ## In the editor
 
 The **Kanbanzai Board** extension shows the board in a tab with each claimed card's session state; [editor.md](editor.md) is the full guide, and its listing page says exactly what it executes, reads and writes ([board-view/README.md](../board-view/README.md#what-it-executes-reads-and-writes)). Several projects in one workspace: [multi-project.md](multi-project.md).

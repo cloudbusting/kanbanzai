@@ -49,7 +49,9 @@ For each id in `include`, one at a time:
 2. Re-read `kanbanzai step --for <ID>`, because the claim may already have moved the card. If it is still Checked,
    run the start move that `kanbanzai workspace <ID>` prints in its `then:` line (`kanbanzai move <ID> start`, with
    `--where "<the card's workspace record>"` when the column needs a workspace). A refusal, such as the
-   work-in-progress cap or a missing workspace, leaves the card out: release its claim and never force the move.
+   work-in-progress cap, a full In QA column (its `wip_limit`: the refusal names the cards holding it) or a missing
+   workspace, leaves the card out for a later run: release its claim and never force the move. The cards already
+   In QA count toward that limit, so a run packages only as many Checked cards as the column has free slots.
    Otherwise, resume an already In QA card without moving it again, only if its route remains `resume` for `deploy-qa`;
    leave out any other route and release its claim.
 

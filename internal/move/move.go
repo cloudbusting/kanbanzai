@@ -226,6 +226,14 @@ func Apply(project *config.Project, cardID, target, owner string, changes Change
 			}
 		}
 	}
+	if destination != key && !earlyClose && goal.WIPLimit > 0 {
+		// A column's limit holds every card sitting in it, claimed or not; leaving, pausing and a card already
+		// there are never held back (this move is into the column), and --force --reason passes it like any refusal.
+		if holders := board.InColumn(loaded, destination); len(holders) >= goal.WIPLimit {
+			problems = append(problems, fmt.Sprintf("%s is at its limit of %d card%s (%s): %s cannot enter until one "+
+				"leaves it (finish, move back or pause one, or pass --force --reason)", goal.Label, goal.WIPLimit, plural(goal.WIPLimit), strings.Join(holders, ", "), cardID))
+		}
+	}
 	finishesAlone := !earlyClose && column.Doing == "" && allowed[destination] == "finish"
 	if destination != key && (goal.Doing != "" || word == "finish" || finishesAlone) && !mine {
 		problems = append(problems, fmt.Sprintf("%s is not claimed by you: claim it first (kanbanzai claim claim %s)",
@@ -628,6 +636,13 @@ func StartStep(project *config.Project, cardID, owner string) (string, error) {
 		return "", err
 	}
 	return message, nil
+}
+
+func plural(n int) string {
+	if n == 1 {
+		return ""
+	}
+	return "s"
 }
 
 func oneLine(value *string) *string {

@@ -18,7 +18,7 @@ claim or the relevant card when known. Otherwise use `kanbanzai wip --next`; whe
 run `/detangle` to find the card that frees them. The configured pull order only ranks a
 choice /do makes itself: it never holds back a card the owner named. A card ahead of it in the pull order, further
 along the pipeline, is not a reason to stop, hand the owner a different card or ask whether to go on; run the named
-card. Respect the configured cap before starting a card; a held card, a closed gate, another session's live claim and
+card. Respect the configured cap before starting a card, and a Doing column's `wip_limit` (a refused move into a full column is a stop that names the cards holding it, never forced); a held card, a closed gate, another session's live claim and
 a hard audit finding still stop it.
 
 A card can be named by its number alone. When the argument is only digits (`123`, `07`), run

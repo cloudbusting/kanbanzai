@@ -77,6 +77,7 @@ type Column struct {
 	Gate          Gate
 	Lane          string
 	Doing         string
+	WIPLimit      int // the most cards the column may hold; 0 is no limit. Only a Doing column takes one.
 }
 
 // StartedBool is true when the column counts toward the cap whether or not it has a live claim.
@@ -676,6 +677,11 @@ func (p *Project) columns() error {
 		if err != nil {
 			return err
 		}
+		limit := asInt(entry["wip_limit"], 0)
+		if _, set := entry["wip_limit"]; set && asString(entry["doing"], "") == "" {
+			return errf("column '%s': wip_limit goes on a Doing column (one with a doing = \"<step>\" line); a card "+
+				"waiting in a Done column is not limited, so remove it or name the step", key)
+		}
 		columns = append(columns, Column{
 			Key:           key,
 			Label:         asString(entry["label"], key),
@@ -692,6 +698,7 @@ func (p *Project) columns() error {
 			Gate:          gate,
 			Lane:          asString(entry["lane"], ""),
 			Doing:         asString(entry["doing"], ""),
+			WIPLimit:      limit,
 		})
 	}
 	keys := make([]string, 0, len(columns))
@@ -1463,7 +1470,7 @@ func (p *Project) AsDict() map[string]any {
 			"waits_for_owner": column.WaitsForOwner, "lane": optional(column.Lane),
 			"doing": optional(column.Doing), "gate": optional(column.Gate.Type),
 			"gate_name": optional(column.Gate.Name), "gate_after": optional(column.Gate.After),
-			"gate_until": optional(column.Gate.Until),
+			"gate_until": optional(column.Gate.Until), "wip_limit": optionalLimit(column.WIPLimit),
 		})
 	}
 	steps := make(map[string]any, len(p.Steps))
@@ -1612,6 +1619,14 @@ func stringList(value any) ([]string, error) {
 
 func optional(value string) any {
 	if value == "" {
+		return nil
+	}
+	return value
+}
+
+// optionalLimit is a column's wip_limit for JSON: the number, or null when the column has none.
+func optionalLimit(value int) any {
+	if value <= 0 {
 		return nil
 	}
 	return value

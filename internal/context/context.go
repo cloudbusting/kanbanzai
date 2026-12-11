@@ -119,6 +119,7 @@ func Build(project *config.Project) string {
 		"A card that is blocked or waiting stays in its column; its Held line says so, and it is not pulled until " +
 			"the line is deleted.",
 		gateLine(project),
+		limitLine(project),
 		"Claim a card before working on it (`kanbanzai claim claim ID`), move it into the step's Doing column (the " +
 			"Stage word `kanbanzai step --for ID` prints), then into its Done column when the step ends, release the " +
 			"claim when work stops.",
@@ -189,6 +190,26 @@ func gateNote(project *config.Project, column config.Column) string {
 	}
 	return fmt.Sprintf("; gate (%s): a card leaves only when %s", name,
 		strings.ReplaceAll(gate.OpensWhen(project, column, ""), "<ID>", "ID"))
+}
+
+// limitLine is the standing rule for column limits, or "" (dropped) when no column has one.
+func limitLine(project *config.Project) string {
+	parts := []string{}
+	for _, column := range project.Columns {
+		if column.WIPLimit > 0 {
+			noun := "cards"
+			if column.WIPLimit == 1 {
+				noun = "card"
+			}
+			parts = append(parts, fmt.Sprintf("%s holds at most %d %s", column.Label, column.WIPLimit, noun))
+		}
+	}
+	if len(parts) == 0 {
+		return ""
+	}
+	return "Column limits: " + strings.Join(parts, "; ") + ", counting every card in it whether or not a session " +
+		"holds it: `kanbanzai move` refuses a card past that, so a card waits in the column before it, and " +
+		"`wip --next` does not offer it, until one leaves (`--force --reason` passes it)."
 }
 
 // gateLine is the standing rule for gates, or "" (dropped) when no column has one.

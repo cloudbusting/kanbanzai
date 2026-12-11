@@ -72,7 +72,7 @@ Doing card requires your live claim. Inspect retained work before cleanup. `clos
 column uses that key or alias; use another key or label, or rename the column. One move sets **Stage** and **Updated**, and what is asked besides (**Next action**,
 **Where**, **Held**, a dated **Progress** line, **Done**), in one atomic rewrite of the brief, moving its folder for
 Paused and Done. It refuses (exit 2) an unknown column or card, a skipped step, a move into a Doing column without
-your claim, a Held card (add `--clear-held`), a column that needs a workspace the card has not got (a worktree, a branch or an external record, as the isolation
+your claim, a card into a Doing column that is at its `wip_limit` (the message names the cards holding it), a Held card (add `--clear-held`), a column that needs a workspace the card has not got (a worktree, a branch or an external record, as the isolation
 mode says), leaving Paused
 (only the owner un-parks a card) and Done without `--done`; and (exit 3) a card another live session holds.
 `--force --reason "<why>"` overrides every refusal but an unknown column or card, another session's live claim and a

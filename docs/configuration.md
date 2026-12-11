@@ -157,6 +157,7 @@ that overrides the detected session label (`KANBANZAI_OWNER` is always read).
 | `settled_next`, `settled_title` | the same for a card whose Next action says `settled`, so it skips the first step |
 | `worktree` | a card claimed here must have a workspace record in the flow's isolation mode |
 | `lane`, `doing` | the step's name over its Doing and Done columns; on a Doing column, the step in progress |
+| `wip_limit` | on a Doing column only: the most cards it may hold, a positive integer (absent: no limit). Every card sitting in the column counts, claimed or not, so an interrupted card keeps its slot until it moves on, goes back or is paused. `move` refuses a card into a full column, naming the cards that hold it (`--force --reason` overrides, as for any refusal); `wip --next` does not offer a card that waits for the slot; `board` and `workflow show` print `count/limit`. Unlike `[flow] wip_limit`, which only holds back the pull from the first column, this limit is enforced when a card moves. Use it for a step that is heavy on the machine, such as QA that runs browsers: `wip_limit = 2` on `in-qa` |
 | `gate`, `gate_name`, `gate_after`, `gate_until` | a gate that holds a card at rest: `owner`, `ci`, `external`, `date` or `card` ([delivery.md](delivery.md)) |
 | `waits_for_owner` | the older spelling of `gate = "owner"` |
 

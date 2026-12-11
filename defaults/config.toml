@@ -192,6 +192,11 @@ plugin = "files"
 #                        column); computed, never recorded
 #            A gate goes on an open column that is not a Doing column. `waits_for_owner = true` is the older
 #            spelling of `gate = "owner"`. Each type takes only its own keys: gate_name, gate_after, gate_until.
+#   wip_limit  on a Doing column only: the most cards it may hold (a positive integer; absent: no limit). Every card
+#            sitting in the column counts, claimed or not, so an interrupted card still holds its slot. `move` refuses
+#            a card into a full column and names the cards holding it (`--force --reason` overrides); `wip --next`
+#            does not offer a card that waits for it. For a step that is heavy on the machine, such as one that runs
+#            browsers: `wip_limit = 2` on the QA Doing column.
 #   doing    a Doing column: the step in progress while a card is here (the step's `during` names the column back).
 #            A card here with a live claim is being worked; with none (and no Held line) it is interrupted. A
 #            project whose columns name no Doing column keeps the old reading: a claim on a Done column is the doing

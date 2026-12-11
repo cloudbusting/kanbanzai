@@ -252,6 +252,9 @@ func FromProject(p *config.Project) *Doc {
 		if c.Worktree {
 			entry["worktree"] = true
 		}
+		if c.WIPLimit > 0 {
+			entry["wip_limit"] = int64(c.WIPLimit) // written only when set, so a project with no limit exports as before
+		}
 		if c.WaitsForOwner && !c.Gate.Set() {
 			entry["waits_for_owner"] = true
 		}
@@ -334,7 +337,7 @@ func jsonValue(v any) any {
 var (
 	flowKeys   = []string{"wip_limit", "stale_days", "move_grace_minutes", "pull_order", "isolation", "integration"}
 	columnKeys = []string{"key", "label", "words", "folder", "kind", "started", "next", "settled_next", "title",
-		"settled_title", "worktree", "waits_for_owner", "lane", "doing", "gate", "gate_name", "gate_after", "gate_until"}
+		"settled_title", "worktree", "waits_for_owner", "lane", "doing", "gate", "gate_name", "gate_after", "gate_until", "wip_limit"}
 	stepKeys  = []string{"into", "during", "skill", "extend", "context", "checks", "skip_field", "skip_values"}
 	routeKeys = []string{"extend", "context"}
 )

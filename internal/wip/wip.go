@@ -451,6 +451,43 @@ func PullCandidates(project *config.Project, cards CardsByColumn, held map[strin
 	return append(out, free...)
 }
 
+// HeldBack takes out of a pull list the cards that wait for a slot: a card at rest in a Done column whose next
+// step's Doing column is at its wip_limit. An interrupted card is never held back (resuming takes no new slot), and
+// the count is over every card in the column, so a list narrowed to one card still counts the others. It returns
+// what is left and one line per full column naming the cards that wait for it.
+func HeldBack(project *config.Project, all CardsByColumn, candidates []Candidate) ([]Candidate, []string) {
+	kept := make([]Candidate, 0, len(candidates))
+	waiting := map[string][]string{}
+	order := []string{}
+	for _, candidate := range candidates {
+		column := project.ByKey[candidate.Column]
+		during := ""
+		if next, ok := project.Steps[column.Next]; ok && column.Doing == "" {
+			during = next.During
+		}
+		doing := project.ByKey[during]
+		if during == "" || doing.WIPLimit <= 0 || len(all[during]) < doing.WIPLimit {
+			kept = append(kept, candidate)
+			continue
+		}
+		if _, seen := waiting[during]; !seen {
+			order = append(order, during)
+		}
+		waiting[during] = append(waiting[during], candidate.Item)
+	}
+	notes := make([]string, 0, len(order))
+	for _, key := range order {
+		doing := project.ByKey[key]
+		holders := make([]string, 0, len(all[key]))
+		for _, row := range all[key] {
+			holders = append(holders, row.Item)
+		}
+		notes = append(notes, fmt.Sprintf("%s is at its limit of %d (%s): not offered until one leaves it: %s",
+			doing.Label, doing.WIPLimit, strings.Join(holders, ", "), strings.Join(waiting[key], ", ")))
+	}
+	return kept, notes
+}
+
 // DaysSince is the whole days between a YYYY-MM-DD date and today, or false when the date cannot be read.
 func DaysSince(date string) (int, bool) {
 	updated, err := time.Parse("2006-01-02", date)
@@ -835,6 +872,7 @@ func Report(project *config.Project, opts Options, out, errOut io.Writer) int {
 		}
 		fmt.Fprintf(out, "Next candidates (pull order: interrupted, then %s)\n", strings.Join(orderLabels, ", "))
 		candidates := PullCandidates(project, scope, held, full, OnHold(project))
+		candidates, heldBack := HeldBack(project, cards, candidates)
 		if full {
 			beyond := "finished"
 			for index := len(project.Columns) - 1; index >= 0; index-- {
@@ -846,6 +884,9 @@ func Report(project *config.Project, opts Options, out, errOut io.Writer) int {
 			first := project.Columns[0].Label
 			fmt.Fprintf(out, "  %d cards are started and not yet %s (cap %d): no %s card is pulled until "+
 				"one moves on: %s\n", len(begun), beyond, project.WIPLimit, first, strings.Join(begun, ", "))
+		}
+		for _, note := range heldBack {
+			fmt.Fprintf(out, "  %s\n", note)
 		}
 		if len(candidates) == 0 {
 			fmt.Fprintln(out, "  none")

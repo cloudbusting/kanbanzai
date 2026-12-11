@@ -427,6 +427,15 @@ func showText(m *flow.Model) string {
 	}
 	fmt.Fprintf(&b, "WIP\n  limit %d started cards (columns: %s; with a claim: %s); stale after %d days; claimed-not-started after %g minutes\n",
 		m.WIP.Limit, strings.Join(m.WIP.Started, ", "), strings.Join(m.WIP.Claimed, ", "), m.WIP.StaleDays, m.WIP.MoveGraceMinutes)
+	limits := []string{}
+	for _, c := range m.Columns {
+		if c.WIPLimit != nil {
+			limits = append(limits, fmt.Sprintf("%s %d", c.Label, *c.WIPLimit))
+		}
+	}
+	if len(limits) > 0 {
+		fmt.Fprintf(&b, "  column limits: %s\n", strings.Join(limits, ", "))
+	}
 	columns := strings.Join(m.Isolation.WorktreeColumns, ", ")
 	switch m.Isolation.Setting {
 	case "branch":

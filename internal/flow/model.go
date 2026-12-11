@@ -38,6 +38,7 @@ type ColumnInfo struct {
 	GateName      string   `json:"gate_name"`
 	GateAfter     string   `json:"gate_after"`
 	GateUntil     string   `json:"gate_until"`
+	WIPLimit      *int     `json:"wip_limit"` // the most cards the column may hold; null when it has no limit
 }
 
 // StepInfo is one step.
@@ -159,6 +160,10 @@ func Build(p *config.Project) *Model {
 			Kind: c.Kind, Started: c.Started, Title: c.Title, SettledTitle: c.SettledTitle, Lane: c.Lane, Doing: c.Doing, Next: c.Next, SettledNext: c.SettledNext,
 			Worktree: c.Worktree, WaitsForOwner: c.WaitsForOwner, Gate: c.Gate.Type, GateName: c.Gate.Name,
 			GateAfter: c.Gate.After, GateUntil: c.Gate.Until})
+		if c.WIPLimit > 0 {
+			limit := c.WIPLimit
+			m.Columns[len(m.Columns)-1].WIPLimit = &limit
+		}
 	}
 	m.Steps = []StepInfo{}
 	for _, name := range p.StepOrder {

@@ -81,11 +81,13 @@ func (c *Card) WaitsAtGate() bool {
 
 // Column is one board column and its cards.
 type Column struct {
-	Key   string  `json:"key"`
-	Name  string  `json:"name"`
-	Lane  string  `json:"lane"`
-	Doing string  `json:"doing"`
-	Cards []*Card `json:"cards"`
+	Key   string `json:"key"`
+	Name  string `json:"name"`
+	Lane  string `json:"lane"`
+	Doing string `json:"doing"`
+	// WIPLimit is the most cards the column may hold (the column's wip_limit); null when it has no limit.
+	WIPLimit *int    `json:"wip_limit"`
+	Cards    []*Card `json:"cards"`
 }
 
 // Board is the whole board, in column order, with every brief that could not be placed.
@@ -246,8 +248,13 @@ func Load(project *config.Project, claims map[string]string, sessionMap map[stri
 		}
 	}
 	for _, column := range project.Columns {
+		var limit *int
+		if column.WIPLimit > 0 {
+			value := column.WIPLimit
+			limit = &value
+		}
 		result.Columns = append(result.Columns, Column{
-			Key: column.Key, Name: column.Label, Lane: column.Lane, Doing: column.Doing,
+			Key: column.Key, Name: column.Label, Lane: column.Lane, Doing: column.Doing, WIPLimit: limit,
 			Cards: byColumn[column.Key],
 		})
 	}
@@ -410,6 +417,21 @@ func Cards(board *Board) []CardAt {
 	return found
 }
 
+// InColumn is the ids of the cards sitting in a column, in card order, whatever their claim or hold: the count a
+// column's wip_limit is held against.
+func InColumn(board *Board, key string) []string {
+	ids := []string{}
+	for _, column := range board.Columns {
+		if column.Key != key {
+			continue
+		}
+		for _, card := range column.Cards {
+			ids = append(ids, card.ID)
+		}
+	}
+	return ids
+}
+
 // AsText is the board as the command prints it.
 func AsText(board *Board, owner string) string {
 	lines := []string{fmt.Sprintf("Board — %s", time.Now().Format("2006-01-02")), ""}
@@ -428,7 +450,11 @@ func AsText(board *Board, owner string) string {
 		if joined == "" {
 			joined = "—"
 		}
-		lines = append(lines, fmt.Sprintf("  %-7s%-13s%2d  %s", label, column.Name, len(column.Cards), joined))
+		count := fmt.Sprintf("%d", len(column.Cards))
+		if column.WIPLimit != nil {
+			count = fmt.Sprintf("%d/%d", len(column.Cards), *column.WIPLimit)
+		}
+		lines = append(lines, fmt.Sprintf("  %-7s%-13s%2s  %s", label, column.Name, count, joined))
 	}
 	if summary := HeldSummary(board, owner); summary != "" {
 		lines = append(lines, "", "  "+summary)

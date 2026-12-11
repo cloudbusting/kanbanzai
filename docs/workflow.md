@@ -128,6 +128,8 @@ and retains the workspace. It can leave the current gate but cannot override a h
 `close` is reserved as a move target even when a custom column uses that key or alias; select the column by another
 key or label, or rename it. `step --for ID` reports this option separately from the next configured action.
 
+A flow file carries a Doing column's `wip_limit` too (the most cards that column may hold; `move` refuses a card into a full one); `workflow show` lists each limit in its WIP block and `export` writes it only when set.
+
 A flow file carries the delivery rules too: `gate`, `gate_name`, `gate_after` and `gate_until` on a column, and
 `skip_field` and `skip_values` on a step. `workflow show` lists each gate and the steps a card can skip, `validate`
 reports a bad gate or a half skip rule in one message, and `export` writes the shipped owner gate as `gate = "owner"`. `export` and `plan --file` carry `[flow] isolation` (and `[flow] integration`, when it is `remote`) too: an
